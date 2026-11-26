@@ -19,3 +19,7 @@ A web-based application built with ASP.NET Core MVC that allows patients to brow
 
 ## 🎯 Purpose
 Built to practice ASP.NET Core MVC, Entity Framework Core, database integration, and web application development.
+
+
+https://github.com/user-attachments/assets/1ee6ab71-0db8-4967-8ad6-a374a9b528d6
+

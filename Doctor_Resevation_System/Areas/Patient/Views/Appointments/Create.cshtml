@@ -1,0 +1,66 @@
+﻿@model Doctor_Resevation_System.Areas.Patient.ViewModels.AppointmentBookingViewModel
+
+<h2>Book Appointment</h2>
+
+<div class="booking-details">
+    <h3>Dr. @Model.DoctorName</h3>
+
+    <p>
+        Date:
+        @Model.AppointmentDate.ToString("dddd, MMMM dd, yyyy")
+    </p>
+
+    <p>
+        Time:
+        @Model.AppointmentDate.ToString("hh:mm tt")
+    </p>
+
+    <p>
+        Consultation Fee:
+        @Model.ConsultationFee.ToString("C")
+    </p>
+</div>
+
+<form asp-area="Patient"
+      asp-controller="Appointments"
+      asp-action="Create"
+      method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <input type="hidden" asp-for="DoctorId" />
+    <input type="hidden" asp-for="DoctorScheduleId" />
+
+    <div class="mb-3">
+        <label asp-for="PatientName"></label>
+        <input asp-for="PatientName" class="form-control" />
+        <span asp-validation-for="PatientName"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PatientEmail"></label>
+        <input asp-for="PatientEmail" class="form-control" />
+        <span asp-validation-for="PatientEmail"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PatientPhoneNumber"></label>
+        <input asp-for="PatientPhoneNumber" class="form-control" />
+        <span asp-validation-for="PatientPhoneNumber"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Notes"></label>
+        <textarea asp-for="Notes"
+                  class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Confirm Booking
+    </button>
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+</form>

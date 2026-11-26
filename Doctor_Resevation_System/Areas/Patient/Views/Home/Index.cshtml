@@ -1,0 +1,40 @@
+﻿@model IEnumerable<Doctor_Resevation_System.Models.Doctor>
+
+<main>
+    <h2 class="page-title">Find a Doctor</h2>
+
+    <div class="doctors-grid" id="doctorsGrid">
+
+        @foreach (var doctor in Model)
+        {
+            <article class="doctor-card">
+
+                <div class="doctor-image">
+                    <img src="~/images/doctors/@doctor.ProfilePicture"
+                         alt="@doctor.Name"
+                         asp-append-version="true" />
+                </div>
+
+                <h3 class="doctor-name">@doctor.Name</h3>
+
+                <p class="doctor-specialization">
+                    @doctor.Specialization
+                </p>
+
+                <p class="doctor-experience">
+                    Experience: @doctor.Experience Years
+                </p>
+
+                <a asp-area="Patient"
+                   asp-controller="Home"
+                   asp-action="Details"
+                   asp-route-id="@doctor.Id"
+                   class="btn btn-primary">
+                    View Details
+                </a>
+
+            </article>
+        }
+
+    </div>
+</main>

@@ -1,0 +1,230 @@
+﻿@model Doctor_Resevation_System.Models.Doctor
+
+@if (Model is null)
+{
+    <main>
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+        <section class="empty-state">
+            <div class="empty-state-icon" aria-hidden="true">🔍</div>
+            <h2>Doctor not found</h2>
+            <p>The doctor you are looking for is no longer available.</p>
+
+            <a asp-area="Patient"
+               asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-primary">
+                Back to doctors
+            </a>
+        </section>
+    </main>
+}
+else
+{
+    <main>
+
+        <a asp-area="Patient"
+           asp-controller="Home"
+           asp-action="Index"
+           class="back-link">
+            ← Back to doctors
+        </a>
+
+        <!-- Doctor Profile -->
+        <section class="doctor-details" aria-labelledby="doctor-name">
+
+            <div class="doctor-profile-header">
+
+                @if (!string.IsNullOrWhiteSpace(Model.ProfilePicture))
+                {
+                    <img class="doctor-profile-picture"
+                         src="~/images/doctors/@Model.ProfilePicture"
+                         asp-append-version="true"
+                         alt="Profile picture of @Model.Name" />
+                }
+                else
+                {
+                    <div class="doctor-profile-placeholder" aria-hidden="true">
+                        @(Model.Name.FirstOrDefault())
+                    </div>
+                }
+
+                <div>
+                    <p class="doctor-eyebrow">Doctor profile</p>
+
+                    <h1 id="doctor-name">@Model.Name</h1>
+
+                    <p class="doctor-specialization">
+                        @Model.Specialization
+                    </p>
+
+                    <p class="doctor-experience">
+                        @Model.Experience years of experience
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Doctor Information -->
+            <div class="doctor-info-grid">
+
+                <div class="doctor-info-item">
+                    <span class="doctor-info-label">Consultation fee</span>
+                    <strong>@Model.ConsultationFee.ToString("C")</strong>
+                </div>
+
+                <div class="doctor-info-item">
+                    <span class="doctor-info-label">Availability</span>
+                    <strong>@Model.Availability</strong>
+                </div>
+
+                <div class="doctor-info-item">
+                    <span class="doctor-info-label">Email</span>
+                    <a href="mailto:@Model.Email">@Model.Email</a>
+                </div>
+
+                <div class="doctor-info-item">
+                    <span class="doctor-info-label">Phone</span>
+                    <a href="tel:@Model.PhoneNumber">
+                        @Model.PhoneNumber
+                    </a>
+                </div>
+
+                <div class="doctor-info-item doctor-info-item-wide">
+                    <span class="doctor-info-label">Address</span>
+                    <strong>@Model.Address</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Doctor Schedule -->
+        <section class="appointments-section"
+                 aria-labelledby="appointments-title">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="doctor-eyebrow">Schedule</p>
+                    <h2 id="appointments-title">Available appointments</h2>
+                </div>
+
+                <span class="appointment-count">
+                    Doctor schedule
+                </span>
+
+            </div>
+
+            @{
+                var availableAppointments = Model.DoctorSchedules?
+    .Where(schedule =>
+        schedule.AppointmentDate > DateTime.Now
+        &&
+        !Model.Appointments.Any(appointment =>
+            appointment.AppointmentDate == schedule.AppointmentDate
+            &&
+            appointment.Status != AppointmentStatus.Cancelled
+        ))
+    .OrderBy(schedule => schedule.AppointmentDate)
+    .ToList() ?? new List<DoctorSchedule>();
+            }
+
+            @if (availableAppointments.Any())
+            {
+                <div class="appointments-list">
+
+                    @foreach (var schedule in availableAppointments)
+                    {
+                        <article class="appointment-card">
+
+                            <div class="appointment-card-header">
+
+                                <div>
+                                    <h3 class="appointment-doctor-name">
+                                        Available time
+                                    </h3>
+
+                                    <p class="appointment-patient-label">
+                                        Available schedule for Dr. @Model.Name
+                                    </p>
+                                </div>
+
+                                <span class="appointment-status confirmed">
+                                    Available
+                                </span>
+
+                            </div>
+
+                            <div class="appointment-details">
+
+                                <div class="appointment-detail-item">
+                                    <strong>Date</strong>
+
+                                    <span>
+                                        @schedule.AppointmentDate.ToString("dddd, MMMM d, yyyy")
+                                    </span>
+                                </div>
+
+                                <div class="appointment-detail-item">
+                                    <strong>Time</strong>
+
+                                    <span>
+                                        @schedule.AppointmentDate.ToString("h:mm tt")
+                                    </span>
+                                </div>
+
+                                <div class="appointment-detail-item">
+                                    <strong>Consultation fee</strong>
+
+                                    <span>
+                                        @Model.ConsultationFee.ToString("C")
+                                    </span>
+                                </div>
+
+                            </div>
+                            <div class="appointment-card-actions">
+
+                                <a asp-area="Patient"
+                                   asp-controller="Appointments"
+                                   asp-action="Create"
+                                   asp-route-doctorId="@Model.Id"
+                                   asp-route-scheduleId="@schedule.Id"
+                                   class="btn btn-primary">
+                                    Book Appointment
+                                </a>
+
+                            </div>
+
+                        </article>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+
+                    <div class="empty-state-icon" aria-hidden="true">
+                        📅
+                    </div>
+
+                    <h3>No available appointments</h3>
+
+                    <p>
+                        Sorry, there are currently no available
+                        schedules for Dr. @Model.Name.
+                    </p>
+
+                </div>
+            }
+
+        </section>
+
+    </main>
+}
